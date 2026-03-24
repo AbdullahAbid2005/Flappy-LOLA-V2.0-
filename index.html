@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>Lola Uri</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Fredoka+One&family=Press+Start+2P&display=swap");
+
+      :root {
+        --neon: #00f5ff;
+        --neon2: #ff006e;
+        --neon3: #ffbe0b;
+        --choc: #c0392b;
+        --choc2: #e74c3c;
+        --green: #06d6a0;
+        --dark: #0a0a1a;
+        --W: 400px;
+        --H: 100dvh;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font-family: "Press Start 2P", monospace;
+        touch-action: none;
+      }
+
+      /* ── FULL SCREEN WRAPPER — fills iPhone notch area ── */
+      #wrapper {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        overflow: hidden;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+
+      /* ── ALL SCREENS ── */
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        border-radius: 0;
+        padding-bottom: env(safe-area-inset-bottom, 20px);
+      }
+      .screen.hidden {
+        display: none;
+      }
+      .screen.center {
+        justify-content: center;
+      }
+
+      /* ══════════════════════════════════
+       TITLE SCREEN — Subway Surfers vibe
+    ══════════════════════════════════ */
+      #titleScreen {
+        background: transparent;
+        justify-content: space-between;
+        padding-top: calc(env(safe-area-inset-top, 20px) + 16px);
+      }
+
+      /* Big animated title at top */
+      .title-top {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+      }
+
+      .game-logo {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(42px, 12vw, 64px);
+        color: #fff;
+        text-shadow:
+          0 0 20px var(--neon),
+          0 6px 0 rgba(0, 0, 0, 0.5),
+          0 0 60px rgba(0, 245, 255, 0.4);
+        letter-spacing: 2px;
+        animation: logoFloat 3s ease-in-out infinite;
+        text-align: center;
+      }
+      .game-sub {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(14px, 4vw, 20px);
+        color: var(--neon3);
+        text-shadow: 0 0 10px var(--neon3);
+        letter-spacing: 4px;
+        margin-top: 4px;
+        animation: logoFloat 3s ease-in-out infinite 0.3s;
+      }
+      .high-score-banner {
+        margin-top: 12px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 190, 11, 0.4);
+        border-radius: 20px;
+        padding: 6px 20px;
+        font-size: clamp(7px, 2vw, 10px);
+        color: var(--neon3);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .high-score-banner span {
+        color: #fff;
+      }
+
+      @keyframes logoFloat {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(1deg);
+        }
+      }
+
+      /* Bottom action area */
+      .title-bottom {
+        width: 100%;
+        padding: 0 20px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .play-btn {
+        width: 100%;
+        max-width: 320px;
+        padding: 18px 0;
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(20px, 5vw, 26px);
+        letter-spacing: 3px;
+        color: #000;
+        background: linear-gradient(135deg, #ffbe0b, #ff8c00);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow:
+          0 6px 0 #a05c00,
+          0 0 30px rgba(255, 190, 11, 0.5);
+        transition: all 0.1s;
+        text-transform: uppercase;
+      }
+      .play-btn:active {
+        transform: translateY(4px);
+        box-shadow:
+          0 2px 0 #a05c00,
+          0 0 20px rgba(255, 190, 11, 0.3);
+      }
+
+      .title-row {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+        max-width: 320px;
+      }
+      .icon-btn {
+        flex: 1;
+        padding: 14px 0;
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(12px, 3.5vw, 16px);
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+      .icon-btn .ib-icon {
+        font-size: clamp(18px, 5vw, 24px);
+      }
+      .icon-btn:hover,
+      .icon-btn:active {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: scale(0.97);
+      }
+
+      /* ══════════════════════════════════
+       OPTIONS SCREEN
+    ══════════════════════════════════ */
+      #optionsScreen {
+        background: rgba(5, 5, 20, 0.97);
+        justify-content: flex-start;
+        padding-top: calc(env(safe-area-inset-top, 20px) + 16px);
+        gap: 0;
+      }
+      .options-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        padding: 0 20px 24px;
+        position: relative;
+      }
+      .options-header h2 {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(22px, 6vw, 30px);
+        color: var(--neon);
+        text-shadow: 0 0 12px var(--neon);
+        flex: 1;
+        text-align: center;
+      }
+      .back-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #fff;
+        position: absolute;
+        left: 20px;
+      }
+
+      .options-list {
+        width: 100%;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .option-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 16px 20px;
+      }
+      .option-label {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(14px, 4vw, 18px);
+        color: #fff;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .option-label .ol-icon {
+        font-size: clamp(18px, 5vw, 22px);
+      }
+
+      /* Toggle switch */
+      .toggle {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        cursor: pointer;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 28px;
+        transition: background 0.3s;
+      }
+      .toggle input:checked + .toggle-track {
+        background: var(--green);
+      }
+      .toggle-thumb {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.3s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      }
+      .toggle input:checked ~ .toggle-thumb {
+        transform: translateX(24px);
+      }
+
+      /* ══════════════════════════════════
+       CHAR SELECT
+    ══════════════════════════════════ */
+      #charScreen {
+        background: rgba(5, 5, 20, 0.97);
+        justify-content: flex-start;
+        padding-top: calc(env(safe-area-inset-top, 20px) + 16px);
+      }
+      .char-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        padding: 0 20px 16px;
+        position: relative;
+      }
+      .char-header h2 {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(18px, 5vw, 24px);
+        color: var(--neon);
+        text-shadow: 0 0 10px var(--neon);
+        flex: 1;
+        text-align: center;
+      }
+      .char-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        width: 100%;
+        padding: 0 16px;
+        overflow-y: auto;
+        max-height: calc(100dvh - 220px);
+      }
+      .char-card {
+        aspect-ratio: 1;
+        border: 2px solid rgba(0, 245, 255, 0.2);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: rgba(255, 255, 255, 0.03);
+        position: relative;
+        gap: 6px;
+      }
+      .char-card:active {
+        transform: scale(0.95);
+      }
+      .char-card.selected {
+        border-color: var(--neon3);
+        background: rgba(255, 190, 11, 0.1);
+        box-shadow: 0 0 16px rgba(255, 190, 11, 0.4);
+      }
+      .char-card .char-img {
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+      }
+      .char-card .char-emoji {
+        font-size: clamp(28px, 8vw, 38px);
+        line-height: 1;
+      }
+      .char-card .char-name {
+        font-size: clamp(5px, 1.5vw, 7px);
+        color: rgba(255, 255, 255, 0.6);
+        text-align: center;
+        font-family: "Press Start 2P", monospace;
+        padding: 0 4px;
+      }
+      .char-card.selected .char-name {
+        color: var(--neon3);
+      }
+      .char-card .selected-badge {
+        display: none;
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        width: 20px;
+        height: 20px;
+        background: var(--neon3);
+        border-radius: 50%;
+        font-size: 11px;
+        align-items: center;
+        justify-content: center;
+        color: #000;
+      }
+      .char-card.selected .selected-badge {
+        display: flex;
+      }
+
+      .char-footer {
+        width: 100%;
+        padding: 14px 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+
+      /* ══════════════════════════════════
+       TAP SCREEN
+    ══════════════════════════════════ */
+      #tapScreen {
+        background: transparent;
+        justify-content: center;
+        pointer-events: all;
+      }
+      .tap-card {
+        background: rgba(0, 0, 0, 0.55);
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 24px 36px;
+        text-align: center;
+        backdrop-filter: blur(8px);
+      }
+      .tap-title {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(22px, 6vw, 28px);
+        color: #fff;
+        text-shadow: 0 0 12px var(--neon);
+        animation: tapPulse 1.2s ease-in-out infinite;
+      }
+      .tap-sub {
+        font-size: clamp(7px, 2vw, 9px);
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 8px;
+      }
+      @keyframes tapPulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(0.97);
+        }
+      }
+
+      /* ══════════════════════════════════
+       IN-GAME HUD (canvas overlay)
+    ══════════════════════════════════ */
+      #hud {
+        position: absolute;
+        top: env(safe-area-inset-top, 12px);
+        left: 0;
+        right: 0;
+        padding: 8px 14px 0;
+        display: none;
+        pointer-events: none;
+        z-index: 10;
+      }
+      #hud.visible {
+        display: block;
+      }
+
+      /* Top bar */
+      .hud-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      /* Score pill — centre */
+      .hud-score-wrap {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        top: calc(env(safe-area-inset-top, 12px) + 8px);
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .hud-score {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(36px, 10vw, 48px);
+        color: #fff;
+        text-shadow:
+          0 0 12px var(--neon),
+          0 3px 0 rgba(0, 0, 0, 0.6);
+        line-height: 1;
+      }
+      .hud-best-inline {
+        font-size: clamp(7px, 2vw, 9px);
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 2px;
+      }
+
+      /* Left pill — kitkat */
+      .hud-pill {
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 20px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(13px, 3.5vw, 17px);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(4px);
+      }
+      .hud-pill .pill-icon {
+        font-size: clamp(14px, 4vw, 18px);
+      }
+
+      /* Right pill — level + pause */
+      .hud-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        pointer-events: all;
+      }
+      .hud-pause-btn {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        width: clamp(36px, 10vw, 44px);
+        height: clamp(36px, 10vw, 44px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(14px, 4vw, 18px);
+        color: #fff;
+        cursor: pointer;
+        backdrop-filter: blur(4px);
+      }
+      .hud-level-pill {
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(10px, 3vw, 13px);
+        color: var(--neon3);
+        border: 1px solid rgba(255, 190, 11, 0.3);
+      }
+
+      /* Popups */
+      .float-popup {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Fredoka One", cursive;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s;
+        white-space: nowrap;
+        z-index: 20;
+      }
+      #earnPopup {
+        top: calc(env(safe-area-inset-top, 12px) + 80px);
+        font-size: clamp(14px, 4vw, 18px);
+        color: var(--choc2);
+        text-shadow: 0 0 8px var(--choc2);
+      }
+      #newBestPopup {
+        top: calc(env(safe-area-inset-top, 12px) + 106px);
+        font-size: clamp(12px, 3.5vw, 15px);
+        color: var(--neon3);
+        text-shadow: 0 0 8px var(--neon3);
+      }
+
+      /* ══════════════════════════════════
+       PAUSE SCREEN
+    ══════════════════════════════════ */
+      #pauseScreen {
+        background: rgba(5, 5, 20, 0.95);
+        backdrop-filter: blur(10px);
+        justify-content: center;
+        gap: 0;
+      }
+      .pause-card {
+        width: calc(100% - 40px);
+        max-width: 340px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .pause-title {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(28px, 8vw, 36px);
+        color: var(--neon);
+        text-shadow: 0 0 14px var(--neon);
+      }
+      .pause-scores {
+        width: 100%;
+        display: flex;
+        gap: 10px;
+      }
+      .pause-score-box {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .psb-label {
+        font-size: clamp(6px, 1.8vw, 8px);
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 4px;
+      }
+      .psb-val {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(18px, 5vw, 24px);
+        color: #fff;
+      }
+      .psb-val.gold {
+        color: var(--neon3);
+      }
+
+      /* Audio row in pause */
+      .pause-audio-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 12px;
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .par-label {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(13px, 3.5vw, 16px);
+        color: #fff;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .pause-btns {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* ══════════════════════════════════
+       DEATH OVERLAY
+    ══════════════════════════════════ */
+      #overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        background: rgba(5, 5, 20, 0.93);
+        overflow-y: auto;
+        padding-top: calc(env(safe-area-inset-top, 20px) + 20px);
+        padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 10px);
+      }
+      #overlay.hidden {
+        display: none;
+      }
+
+      .death-title {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(28px, 8vw, 38px);
+        color: var(--neon2);
+        text-shadow: 0 0 16px var(--neon2);
+        text-align: center;
+        padding: 0 20px;
+      }
+      .death-sub {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(14px, 4vw, 18px);
+        color: var(--neon3);
+        margin-top: 4px;
+        margin-bottom: 16px;
+      }
+
+      .score-card {
+        width: calc(100% - 40px);
+        max-width: 340px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .sc-box {
+        flex: 1;
+        text-align: center;
+      }
+      .sc-label {
+        font-size: clamp(6px, 1.8vw, 8px);
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 6px;
+      }
+      .sc-val {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(22px, 6vw, 28px);
+        color: #fff;
+      }
+      .sc-val.gold {
+        color: var(--neon3);
+      }
+      .sc-val.cyan {
+        color: var(--neon);
+      }
+
+      /* Continue box */
+      #continueBox {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        background: rgba(192, 57, 43, 0.15);
+        border: 2px solid var(--choc2);
+        border-radius: 16px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 0 20px rgba(231, 76, 60, 0.3);
+        width: calc(100% - 40px);
+        max-width: 340px;
+      }
+      #continueBox .choc-title {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(16px, 4.5vw, 20px);
+        color: var(--choc2);
+        text-shadow: 0 0 8px var(--choc2);
+        margin-bottom: 6px;
+      }
+      .choc-dots {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .choc-dot {
+        font-size: clamp(18px, 5vw, 22px);
+        opacity: 0.2;
+        transition: opacity 0.3s;
+      }
+      .choc-dot.active {
+        opacity: 1;
+      }
+      #continueBox .choc-lives {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(11px, 3vw, 14px);
+        color: #fff;
+        margin-bottom: 4px;
+      }
+      #continueBox .choc-cost {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(11px, 3vw, 13px);
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 10px;
+      }
+      #continueBox .choc-cost span {
+        color: var(--neon3);
+      }
+      #continueBox .choc-balance {
+        font-size: clamp(7px, 2vw, 9px);
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 12px;
+      }
+
+      #finalGameOver {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        background: rgba(10, 10, 10, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 14px 20px;
+        margin-bottom: 14px;
+        width: calc(100% - 40px);
+        max-width: 340px;
+      }
+      #finalGameOver .fog-title {
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(14px, 4vw, 17px);
+        color: rgba(255, 255, 255, 0.4);
+        text-align: center;
+        line-height: 1.7;
+      }
+
+      /* ══════════════════════════════════
+       SHARED BUTTONS
+    ══════════════════════════════════ */
+      .big-btn {
+        width: 100%;
+        max-width: 320px;
+        padding: clamp(14px, 4vw, 18px) 0;
+        font-family: "Fredoka One", cursive;
+        font-size: clamp(16px, 4.5vw, 20px);
+        letter-spacing: 2px;
+        color: #fff;
+        background: var(--neon2);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow:
+          0 5px 0 #8b003a,
+          0 0 20px rgba(255, 0, 110, 0.4);
+        transition: all 0.1s;
+        text-transform: uppercase;
+        margin: 4px 0;
+      }
+      .big-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #8b003a;
+      }
+      .big-btn.green {
+        background: var(--green);
+        box-shadow:
+          0 5px 0 #024d3a,
+          0 0 20px rgba(6, 214, 160, 0.4);
+      }
+      .big-btn.green:active {
+        box-shadow: 0 2px 0 #024d3a;
+      }
+      .big-btn.ghost {
+        background: transparent;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        color: rgba(255, 255, 255, 0.6);
+        box-shadow: none;
+        font-size: clamp(13px, 3.5vw, 16px);
+        padding: clamp(11px, 3vw, 14px) 0;
+      }
+      .big-btn.ghost:active {
+        transform: none;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .big-btn.choc {
+        background: var(--choc);
+        box-shadow:
+          0 5px 0 #7a1a0f,
+          0 0 16px rgba(231, 76, 60, 0.4);
+      }
+      .big-btn.choc:active {
+        box-shadow: 0 2px 0 #7a1a0f;
+      }
+      .big-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .hint-text {
+        font-size: clamp(7px, 2vw, 9px);
+        color: rgba(255, 255, 255, 0.25);
+        margin-top: 8px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wrapper">
+      <canvas id="c"></canvas>
+
+      <!-- ══ TITLE SCREEN ══ -->
+      <div class="screen" id="titleScreen">
+        <div class="title-top">
+          <div class="game-logo">LOLA URI</div>
+          <div class="game-sub">LRAI EDITION</div>
+          <div class="high-score-banner">
+            🏆 BEST: <span id="titleBest">0</span>
+          </div>
+        </div>
+        <div class="title-bottom">
+          <button class="play-btn" id="quickPlayBtn">▶ PLAY</button>
+          <div class="title-row">
+            <button class="icon-btn" id="toCharBtn">
+              <span class="ib-icon">🎭</span>CHARACTER
+            </button>
+            <button class="icon-btn" id="toOptionsBtn">
+              <span class="ib-icon">⚙️</span>OPTIONS
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ OPTIONS SCREEN ══ -->
+      <div class="screen hidden" id="optionsScreen">
+        <div class="options-header">
+          <div class="back-circle" id="optBackBtn">←</div>
+          <h2>OPTIONS</h2>
+        </div>
+        <div class="options-list">
+          <div class="option-row">
+            <div class="option-label">
+              <span class="ol-icon">🔊</span> SOUND
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="soundToggle" checked />
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+          </div>
+          <div class="option-row">
+            <div class="option-label">
+              <span class="ol-icon">🏆</span> HIGH SCORE
+            </div>
+            <div
+              style="
+                font-family: &quot;Fredoka One&quot;, cursive;
+                font-size: clamp(16px, 4.5vw, 20px);
+                color: var(--neon3);
+              "
+              id="optHighScore"
+            >
+              0
+            </div>
+          </div>
+          <div class="option-row">
+            <div class="option-label">
+              <span class="ol-icon">🗑️</span> RESET SCORE
+            </div>
+            <button
+              class="big-btn ghost"
+              style="
+                width: auto;
+                padding: 8px 16px;
+                font-size: clamp(10px, 3vw, 13px);
+              "
+              id="resetScoreBtn"
+            >
+              RESET
+            </button>
+          </div>
+          <div
+            class="option-row"
+            style="flex-direction: column; align-items: flex-start; gap: 8px"
+          >
+            <div class="option-label">
+              <span class="ol-icon">🍫</span> KITKAT EARN RATE
+            </div>
+            <div
+              style="
+                font-size: clamp(8px, 2.5vw, 11px);
+                color: rgba(255, 255, 255, 0.4);
+                font-family: &quot;Fredoka One&quot;, cursive;
+              "
+            >
+              Every 5 points = 1 KitKat
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CHARACTER SELECT ══ -->
+      <div class="screen hidden" id="charScreen">
+        <div class="char-header">
+          <div class="back-circle" id="charBackBtn">←</div>
+          <h2>CHARACTERS</h2>
+        </div>
+        <div class="char-grid" id="charGrid"></div>
+        <div class="char-footer">
+          <button class="big-btn green" id="playWithCharBtn">PLAY!</button>
+        </div>
+      </div>
+
+      <!-- ══ TAP TO START ══ -->
+      <div class="screen hidden" id="tapScreen">
+        <div class="tap-card">
+          <div class="tap-title">TAP TO START!</div>
+          <div class="tap-sub">SPACE or TAP anywhere</div>
+        </div>
+      </div>
+
+      <!-- ══ IN-GAME HUD ══ -->
+      <div id="hud">
+        <div class="hud-top">
+          <!-- Left: KitKat -->
+          <div class="hud-pill">
+            <span class="pill-icon">🍫</span>
+            <span id="hudKitkat">0</span>
+          </div>
+          <!-- Right: Level + Pause -->
+          <div class="hud-right">
+            <button class="hud-pause-btn" id="pauseBtn">⏸</button>
+            <div class="hud-level-pill" id="hudLevel">EASY LVL 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score centred above HUD -->
+      <div class="hud-score-wrap" id="scoreWrap" style="display: none">
+        <div class="hud-score" id="hudScore">0</div>
+        <div class="hud-best-inline" id="hudBestInline">BEST: 0</div>
+      </div>
+
+      <!-- Popups -->
+      <div class="float-popup" id="earnPopup"></div>
+      <div class="float-popup" id="newBestPopup">🏆 NEW BEST!</div>
+
+      <!-- ══ PAUSE SCREEN ══ -->
+      <div class="screen hidden center" id="pauseScreen">
+        <div class="pause-card">
+          <div class="pause-title">⏸ PAUSED</div>
+          <div class="pause-scores">
+            <div class="pause-score-box">
+              <div class="psb-label">SCORE</div>
+              <div class="psb-val" id="pauseScore">0</div>
+            </div>
+            <div class="pause-score-box">
+              <div class="psb-label">BEST</div>
+              <div class="psb-val gold" id="pauseBest">0</div>
+            </div>
+            <div class="pause-score-box">
+              <div class="psb-label">ALL TIME</div>
+              <div class="psb-val cyan" id="pauseAllTime">0</div>
+            </div>
+          </div>
+          <!-- Audio toggle in pause -->
+          <div class="pause-audio-row">
+            <div class="par-label">🔊 SOUND</div>
+            <label class="toggle">
+              <input type="checkbox" id="pauseSoundToggle" checked />
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+          </div>
+          <div class="pause-btns">
+            <button class="big-btn green" id="resumeBtn">▶ RESUME</button>
+            <button class="big-btn ghost" id="pauseRetryBtn">↺ RETRY</button>
+            <button class="big-btn ghost" id="pauseMenuBtn">⌂ MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ DEATH OVERLAY ══ -->
+      <div id="overlay" class="hidden">
+        <div class="death-title" id="overlayTitle"></div>
+        <div class="death-sub" id="overlaySub"></div>
+
+        <div class="score-card" id="scoreCard" style="display: none">
+          <div class="sc-box">
+            <div class="sc-label">SCORE</div>
+            <div class="sc-val" id="finalScore">0</div>
+          </div>
+          <div class="sc-box">
+            <div class="sc-label">SESSION</div>
+            <div class="sc-val gold" id="bestScore">0</div>
+          </div>
+          <div class="sc-box">
+            <div class="sc-label">ALL TIME</div>
+            <div class="sc-val cyan" id="alltimeScore">0</div>
+          </div>
+        </div>
+
+        <div id="continueBox">
+          <div class="choc-title">🍫 HAVE A BREAK?</div>
+          <div class="choc-dots">
+            <div class="choc-dot active" id="dot0">🍫</div>
+            <div class="choc-dot active" id="dot1">🍫</div>
+            <div class="choc-dot active" id="dot2">🍫</div>
+          </div>
+          <div class="choc-lives" id="continueLeft"></div>
+          <div class="choc-cost">COSTS <span>1 KITKAT</span> TO CONTINUE</div>
+          <div class="choc-balance" id="continueBalance"></div>
+          <button class="big-btn choc" id="continueBtn">
+            🍫 EAT KITKAT &amp; CONTINUE
+          </button>
+        </div>
+
+        <div id="finalGameOver">
+          <div class="fog-title">
+            🍫 ALL KITKATS EATEN 🍫<br />NO MORE BREAKS LEFT<br />SKILL ISSUE
+            BRO
+          </div>
+        </div>
+
+        <button class="big-btn" id="retryBtn" style="display: none">
+          ↺ RETRY
+        </button>
+        <button class="big-btn ghost" id="menuBtn" style="margin-top: 6px">
+          ⌂ MENU
+        </button>
+        <div class="hint-text">TAP CANVAS TO FLAP • SPACE KEY</div>
+      </div>
+    </div>
+    <!-- end wrapper -->
+
+    <script>
+      // ═══════════════════════════════════════════════
+      //  CANVAS — fills wrapper, logical 400×WH
+      // ═══════════════════════════════════════════════
+      const canvas = document.getElementById("c");
+      const ctx = canvas.getContext("2d");
+      let W, H, SCALE;
+
+      function resizeCanvas() {
+        const wrap = document.getElementById("wrapper");
+        const dpr = window.devicePixelRatio || 1;
+        W = wrap.clientWidth;
+        H = wrap.clientHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.scale(dpr, dpr);
+        SCALE = W / 400; // logical width always 400 units
+      }
+      resizeCanvas();
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+      });
+
+      // Logical dimensions always 400 wide
+      const LW = 400;
+      function lx(x) {
+        return x * SCALE;
+      }
+      function ly(y) {
+        return y * (H / getLogicalH());
+      }
+      function getLogicalH() {
+        return H / SCALE;
+      }
+
+      // ═══════════════════════════════════════════════
+      //  FIXED TIMESTEP
+      // ═══════════════════════════════════════════════
+      const TARGET_FPS = 60;
+      const FRAME_TIME = 1000 / TARGET_FPS;
+      let lastTime = 0,
+        accumulator = 0;
+
+      // ═══════════════════════════════════════════════
+      //  AUDIO
+      // ═══════════════════════════════════════════════
+      let audioCtx = null;
+      let soundOn = true;
+
+      function getAudio() {
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioCtx;
+      }
+      function playTone(freq, type, duration, vol = 0.25, startFreq = null) {
+        if (!soundOn) return;
+        try {
+          const ac = getAudio(),
+            osc = ac.createOscillator(),
+            gain = ac.createGain();
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.type = type;
+          osc.frequency.setValueAtTime(startFreq || freq, ac.currentTime);
+          if (startFreq)
+            osc.frequency.exponentialRampToValueAtTime(
+              freq,
+              ac.currentTime + duration,
+            );
+          gain.gain.setValueAtTime(vol, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            ac.currentTime + duration,
+          );
+          osc.start(ac.currentTime);
+          osc.stop(ac.currentTime + duration);
+        } catch (e) {}
+      }
+      const SFX = {
+        flap() {
+          playTone(320, "square", 0.08, 0.15, 200);
+        },
+        score() {
+          playTone(660, "sine", 0.1, 0.18);
+          setTimeout(() => playTone(880, "sine", 0.1, 0.15), 80);
+        },
+        die() {
+          playTone(180, "sawtooth", 0.4, 0.3, 440);
+        },
+        kitkat() {
+          [523, 659, 784].forEach((f, i) =>
+            setTimeout(() => playTone(f, "sine", 0.12, 0.18), i * 80),
+          );
+        },
+        pause() {
+          playTone(400, "sine", 0.1, 0.15);
+        },
+        lvlup() {
+          [440, 550, 660].forEach((f, i) =>
+            setTimeout(() => playTone(f, "sine", 0.15, 0.2), i * 60),
+          );
+        },
+      };
+
+      // sync both toggles
+      function setSoundOn(val) {
+        soundOn = val;
+        document.getElementById("soundToggle").checked = val;
+        document.getElementById("pauseSoundToggle").checked = val;
+      }
+      document
+        .getElementById("soundToggle")
+        .addEventListener("change", (e) => setSoundOn(e.target.checked));
+      document
+        .getElementById("pauseSoundToggle")
+        .addEventListener("change", (e) => setSoundOn(e.target.checked));
+
+      // ═══════════════════════════════════════════════
+      //  HIGH SCORE
+      // ═══════════════════════════════════════════════
+      let allTimeHigh = parseInt(localStorage.getItem("lolaBest") || "0");
+      function saveHigh(s) {
+        if (s > allTimeHigh) {
+          allTimeHigh = s;
+          localStorage.setItem("lolaBest", s);
+          return true;
+        }
+        return false;
+      }
+      function updateTitleBest() {
+        document.getElementById("titleBest").textContent = allTimeHigh;
+        document.getElementById("optHighScore").textContent = allTimeHigh;
+      }
+      updateTitleBest();
+
+      document.getElementById("resetScoreBtn").addEventListener("click", () => {
+        allTimeHigh = 0;
+        localStorage.removeItem("lolaBest");
+        updateTitleBest();
+      });
+
+      // ═══════════════════════════════════════════════
+      //  KITKAT
+      // ═══════════════════════════════════════════════
+      const MAX_CONTINUES = 3;
+      let kitkat = 0,
+        kitkatEarned = 0,
+        continuesUsed = 0;
+      const earnPopup = document.getElementById("earnPopup");
+      const newBestEl = document.getElementById("newBestPopup");
+      let earnTimer = null,
+        bestTimer = null;
+
+      function updateKitkatHud() {
+        document.getElementById("hudKitkat").textContent = kitkat;
+      }
+
+      function showEarnPopup() {
+        earnPopup.textContent = "+1 KITKAT 🍫";
+        earnPopup.style.opacity = "1";
+        clearTimeout(earnTimer);
+        earnTimer = setTimeout(() => {
+          earnPopup.style.opacity = "0";
+        }, 1300);
+        SFX.kitkat();
+      }
+      function showNewBest() {
+        newBestEl.style.opacity = "1";
+        clearTimeout(bestTimer);
+        bestTimer = setTimeout(() => {
+          newBestEl.style.opacity = "0";
+        }, 2000);
+      }
+      function checkKitkatEarn(s) {
+        const sh = Math.floor(s / 5); // ← change 5 to adjust earn rate
+        if (sh > kitkatEarned) {
+          kitkatEarned = sh;
+          kitkat++;
+          updateKitkatHud();
+          showEarnPopup();
+        }
+      }
+      function updateChocDots() {
+        for (let i = 0; i < MAX_CONTINUES; i++) {
+          const d = document.getElementById("dot" + i);
+          if (d) d.classList.toggle("active", i >= continuesUsed);
+        }
+      }
+
+      // ═══════════════════════════════════════════════
+      //  CHARACTERS
+      // ═══════════════════════════════════════════════
+      const CHARACTERS = [
+        { id: "lola", name: "LOLA", type: "img", src: "lola.png" },
+        { id: "bugs", name: "BUGS", type: "img", src: "bugs.png" },
+        {
+          id: "rafique kiyani",
+          name: "RAFIQUE KIYANI",
+          type: "emoji",
+          emoji: "🐦",
+          flip: true,
+        },
+        { id: "haldi", name: "HALDI", type: "emoji", emoji: "🐱" },
+        { id: "dia", name: "DIA", type: "emoji", emoji: "🔥" },
+        { id: "fein", name: "FEIN", type: "emoji", emoji: "👾" },
+        { id: "alto", name: "ALTO", type: "emoji", emoji: "🚘" },
+        { id: "peak", name: "PEAK", type: "emoji", emoji: "🏎️" },
+        { id: "hajji", name: "HAJJI KALEEM", type: "emoji", emoji: "🐥" },
+        { id: "D70", name: "D70", type: "emoji", emoji: "🏍️", flip: true },
+      ];
+      let selectedCharId = CHARACTERS[0].id;
+      let charImages = {};
+      CHARACTERS.forEach((c) => {
+        if (c.type === "img") {
+          const img = new Image();
+          img.src = c.src;
+          charImages[c.id] = img;
+        }
+      });
+
+      // ═══════════════════════════════════════════════
+      //  SCREENS
+      // ═══════════════════════════════════════════════
+      const allScreens = [
+        "titleScreen",
+        "optionsScreen",
+        "charScreen",
+        "tapScreen",
+        "pauseScreen",
+        "overlay",
+      ];
+      const hud = document.getElementById("hud");
+      const scoreWrap = document.getElementById("scoreWrap");
+      const pauseBtn = document.getElementById("pauseBtn");
+
+      function showScreen(name) {
+        allScreens.forEach((id) =>
+          document.getElementById(id).classList.add("hidden"),
+        );
+        hud.classList.remove("visible");
+        scoreWrap.style.display = "none";
+        if (name === "title")
+          document.getElementById("titleScreen").classList.remove("hidden");
+        if (name === "options")
+          document.getElementById("optionsScreen").classList.remove("hidden");
+        if (name === "chars")
+          document.getElementById("charScreen").classList.remove("hidden");
+        if (name === "tap")
+          document.getElementById("tapScreen").classList.remove("hidden");
+        if (name === "pause")
+          document.getElementById("pauseScreen").classList.remove("hidden");
+        if (name === "overlay")
+          document.getElementById("overlay").classList.remove("hidden");
+        if (name === "game") {
+          hud.classList.add("visible");
+          scoreWrap.style.display = "flex";
+        }
+      }
+
+      // ═══════════════════════════════════════════════
+      //  CHARACTER GRID
+      // ═══════════════════════════════════════════════
+      function buildCharGrid() {
+        const grid = document.getElementById("charGrid");
+        grid.innerHTML = "";
+        CHARACTERS.forEach((c) => {
+          const card = document.createElement("div");
+          card.className =
+            "char-card" + (c.id === selectedCharId ? " selected" : "");
+          const badge = document.createElement("div");
+          badge.className = "selected-badge";
+          badge.textContent = "✓";
+          card.appendChild(badge);
+          if (c.type === "img") {
+            const img = document.createElement("img");
+            img.className = "char-img";
+            img.src = c.src;
+            img.onerror = () => {
+              img.style.display = "none";
+            };
+            card.appendChild(img);
+          } else {
+            const em = document.createElement("div");
+            em.className = "char-emoji";
+            em.textContent = c.emoji;
+            if (c.flip) em.style.transform = "scaleX(-1)";
+            card.appendChild(em);
+          }
+          const nm = document.createElement("div");
+          nm.className = "char-name";
+          nm.textContent = c.name;
+          card.appendChild(nm);
+          card.addEventListener("click", () => {
+            selectedCharId = c.id;
+            document
+              .querySelectorAll(".char-card")
+              .forEach((el) => el.classList.remove("selected"));
+            card.classList.add("selected");
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // ═══════════════════════════════════════════════
+      //  STARS
+      // ═══════════════════════════════════════════════
+      const stars = Array.from({ length: 80 }, () => ({
+        x: Math.random() * LW,
+        y: Math.random() * 600 * 0.75,
+        r: Math.random() * 1.5 + 0.3,
+        a: Math.random(),
+      }));
+
+      // ═══════════════════════════════════════════════
+      //  DIFFICULTY
+      // ═══════════════════════════════════════════════
+      const DIFF = {
+        pipeSpeed: 1.4,
+        pipeInterval: 160,
+        gap: 220,
+        maxSpeed: 3.5,
+        minInterval: 75,
+        minGap: 130,
+        level: 0,
+        reset() {
+          this.pipeSpeed = 1.4;
+          this.pipeInterval = 160;
+          this.gap = 220;
+          this.level = 0;
+        },
+        onScore(s) {
+          const lvl = Math.floor(s / 15);
+          if (lvl <= this.level) return;
+          const wasLevel = this.level;
+          this.level = lvl;
+          if (this.level > wasLevel) SFX.lvlup();
+          this.pipeSpeed = Math.min(this.maxSpeed, 1.4 + lvl * 0.18);
+          this.pipeInterval = Math.max(this.minInterval, 160 - lvl * 9);
+          this.gap = Math.max(this.minGap, 220 - lvl * 8);
+        },
+        label() {
+          if (this.level === 0) return "EASY";
+          if (this.level <= 2) return "MED";
+          if (this.level <= 5) return "HARD";
+          return "INSANE";
+        },
+      };
+
+      // ═══════════════════════════════════════════════
+      //  BIRD — logical coords
+      // ═══════════════════════════════════════════════
+      const LH = () => getLogicalH(); // logical height
+
+      const bird = {
+        x: 90,
+        y: 300,
+        vy: 0,
+        gravity: 0.2,
+        flapPower: -5,
+        r: 22,
+        angle: 0,
+        wingAngle: 0,
+        wingDir: 1,
+        trail: [],
+        reset() {
+          this.y = LH() / 2;
+          this.vy = 0;
+          this.angle = 0;
+          this.trail = [];
+        },
+        flap() {
+          this.vy = this.flapPower;
+          SFX.flap();
+        },
+        update(dt) {
+          this.vy += this.gravity * dt;
+          this.y += this.vy * dt;
+          this.angle = Math.min(
+            Math.PI / 3,
+            Math.max(-Math.PI / 4, this.vy * 0.07),
+          );
+          this.wingAngle += this.wingDir * 0.3 * dt;
+          if (Math.abs(this.wingAngle) > 0.6) this.wingDir *= -1;
+          this.trail.unshift({ x: this.x, y: this.y, a: 0.45 });
+          if (this.trail.length > 10) this.trail.pop();
+          this.trail.forEach((p) => (p.a -= 0.05));
+        },
+        bob() {
+          this.y = LH() / 2 + Math.sin(Date.now() * 0.003) * 9;
+          this.angle = 0;
+          this.wingAngle += this.wingDir * 0.12;
+          if (Math.abs(this.wingAngle) > 0.4) this.wingDir *= -1;
+        },
+        draw() {
+          const s = SCALE;
+          this.trail.forEach((p, i) => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.a);
+            ctx.beginPath();
+            ctx.arc(
+              p.x * s,
+              p.y * s,
+              this.r * s * (1 - i * 0.08),
+              0,
+              Math.PI * 2,
+            );
+            ctx.fillStyle = "rgba(255,190,11,0.12)";
+            ctx.fill();
+            ctx.restore();
+          });
+          ctx.save();
+          ctx.translate(this.x * s, this.y * s);
+          ctx.rotate(this.angle);
+          const char =
+            CHARACTERS.find((c) => c.id === selectedCharId) || CHARACTERS[0];
+          if (char.type === "img" && charImages[char.id]) {
+            const sz = this.r * 2.2 * s;
+            ctx.drawImage(charImages[char.id], -sz / 2, -sz / 2, sz, sz);
+          } else if (char.type === "emoji") {
+            if (char.flip) ctx.scale(-1, 1);
+            ctx.font = `${this.r * 2 * s}px serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(char.emoji, 0, 2 * s);
+          } else {
+            ctx.shadowColor = "#ffbe0b";
+            ctx.shadowBlur = 18 * s;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, this.r * s, this.r * 0.85 * s, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffbe0b";
+            ctx.fill();
+          }
+          ctx.restore();
+        },
+      };
+
+      // ═══════════════════════════════════════════════
+      //  PIPES — logical coords
+      // ═══════════════════════════════════════════════
+      const PIPE_W = 60;
+      let pipes = [],
+        pipeTimer = 0;
+      const groundHLogical = 70;
+
+      function spawnPipe() {
+        const minY = 80,
+          maxY = LH() - 80 - DIFF.gap - groundHLogical;
+        const top = minY + Math.random() * (maxY - minY);
+        pipes.push({
+          x: LW + PIPE_W,
+          top,
+          bottom: top + DIFF.gap,
+          scored: false,
+        });
+      }
+      function updatePipes(dt) {
+        pipeTimer += dt;
+        if (pipeTimer >= DIFF.pipeInterval) {
+          spawnPipe();
+          pipeTimer = 0;
+        }
+        pipes.forEach((p) => (p.x -= DIFF.pipeSpeed * dt));
+        pipes = pipes.filter((p) => p.x > -PIPE_W - 10);
+      }
+      function drawPipes() {
+        pipes.forEach((p) => {
+          drawPipe(p.x, 0, p.top, false);
+          drawPipe(p.x, p.bottom, LH() - groundHLogical - p.bottom, true);
+        });
+      }
+      function drawPipe(lx_, ly_, lh, isBottom) {
+        const x = lx_ * SCALE,
+          y = ly_ * (H / LH()),
+          h = lh * (H / LH()),
+          pw = PIPE_W * SCALE;
+        const capH = 22 * (H / LH()),
+          capW = pw + 10 * SCALE;
+        ctx.save();
+        ctx.shadowColor = "#06d6a0";
+        ctx.shadowBlur = 12;
+        const grad = ctx.createLinearGradient(x, 0, x + pw, 0);
+        grad.addColorStop(0, "#048a68");
+        grad.addColorStop(0.4, "#06d6a0");
+        grad.addColorStop(1, "#048a68");
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, pw, h);
+        ctx.fillStyle = "#06d6a0";
+        const capX = x - 5 * SCALE,
+          capY = isBottom ? y : y + h - capH;
+        ctx.fillRect(capX, capY, capW, capH);
+        ctx.fillStyle = "rgba(255,255,255,0.18)";
+        ctx.fillRect(
+          capX + 6 * SCALE,
+          capY + 4 * (H / LH()),
+          8 * SCALE,
+          capH - 8 * (H / LH()),
+        );
+        ctx.fillStyle = "rgba(255,255,255,0.07)";
+        ctx.fillRect(x + 10 * SCALE, y, 8 * SCALE, h);
+        ctx.restore();
+      }
+
+      // ═══════════════════════════════════════════════
+      //  GROUND
+      // ═══════════════════════════════════════════════
+      let groundX = 0;
+      function drawGround() {
+        const gY = H - groundHLogical * (H / LH());
+        ctx.fillStyle = "#0f3460";
+        ctx.fillRect(0, gY, W, H - gY);
+        ctx.strokeStyle = "#06d6a0";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "#06d6a0";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, gY);
+        ctx.lineTo(W, gY);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(6,214,160,0.2)";
+        ctx.lineWidth = 1;
+        const sp = 40 * SCALE;
+        for (let x = ((groundX * SCALE) % sp) - sp; x < W + sp; x += sp) {
+          ctx.beginPath();
+          ctx.moveTo(x, gY);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = gY; y < H; y += 20 * (H / LH())) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+      }
+
+      // ═══════════════════════════════════════════════
+      //  BACKGROUND
+      // ═══════════════════════════════════════════════
+      function drawBg() {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#06001a");
+        grad.addColorStop(0.5, "#0d0a2a");
+        grad.addColorStop(1, "#1a1a3a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars
+        stars.forEach((s, i) => {
+          s.a += Math.sin(Date.now() * 0.002 + i) * 0.01;
+          ctx.beginPath();
+          ctx.arc(s.x * SCALE, s.y * (H / LH()), s.r * SCALE, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${Math.abs(s.a) % 1})`;
+          ctx.fill();
+        });
+
+        // City
+        ctx.fillStyle = "rgba(15,5,40,0.7)";
+        const b = [
+          [0, 50],
+          [30, 80],
+          [50, 40],
+          [80, 90],
+          [110, 55],
+          [140, 70],
+          [170, 35],
+          [200, 75],
+          [230, 50],
+          [260, 85],
+          [290, 45],
+          [320, 70],
+          [350, 55],
+          [380, 80],
+          [400, 50],
+        ];
+        const gY = H - groundHLogical * (H / LH());
+        ctx.beginPath();
+        ctx.moveTo(0, gY);
+        b.forEach(([bx, bh]) => {
+          ctx.lineTo(bx * SCALE, gY - bh * (H / LH()));
+          ctx.lineTo((bx + 30) * SCALE, gY - bh * (H / LH()));
+        });
+        ctx.lineTo(W, gY);
+        ctx.closePath();
+        ctx.fill();
+
+        // City window lights
+        b.forEach(([bx, bh]) => {
+          for (let wy = bh - 10; wy > 5; wy -= 16) {
+            for (let wx = 5; wx < 28; wx += 10) {
+              if (Math.random() > 0.4) {
+                ctx.fillStyle = `rgba(255,230,150,${0.3 + Math.random() * 0.3})`;
+                ctx.fillRect(
+                  (bx + wx) * SCALE,
+                  gY - wy * (H / LH()),
+                  3 * SCALE,
+                  4 * (H / LH()),
+                );
+              }
+            }
+          }
+        });
+      }
+
+      // ═══════════════════════════════════════════════
+      //  SCORE / HUD UPDATE
+      // ═══════════════════════════════════════════════
+      let score = 0,
+        sessionBest = 0;
+
+      function updateHudScore() {
+        document.getElementById("hudScore").textContent = score;
+        document.getElementById("hudBestInline").textContent =
+          "BEST: " + allTimeHigh;
+        document.getElementById("hudLevel").textContent =
+          DIFF.label() + " LVL " + DIFF.level;
+      }
+
+      // ═══════════════════════════════════════════════
+      //  COLLISION
+      // ═══════════════════════════════════════════════
+      function checkCollision() {
+        const bx = bird.x,
+          by = bird.y,
+          br = bird.r - 5;
+        const lh = LH();
+        if (by + br >= lh - groundHLogical || by - br <= 0) return true;
+        for (const p of pipes) {
+          const withinX = bx + br > p.x + 5 && bx - br < p.x + PIPE_W - 5;
+          if (withinX && (by - br < p.top || by + br > p.bottom)) return true;
+        }
+        return false;
+      }
+
+      // ═══════════════════════════════════════════════
+      //  GAME STATE
+      // ═══════════════════════════════════════════════
+      let state = "title",
+        waitingForFirstTap = false;
+
+      function loop(timestamp) {
+        requestAnimationFrame(loop);
+        const elapsed = Math.min(timestamp - lastTime, 100);
+        lastTime = timestamp;
+
+        if (state === "playing") {
+          accumulator += elapsed;
+          while (accumulator >= FRAME_TIME) {
+            groundX -= DIFF.pipeSpeed;
+            bird.update(1);
+            updatePipes(1);
+            pipes.forEach((p) => {
+              if (!p.scored && p.x + PIPE_W < bird.x) {
+                p.scored = true;
+                score++;
+                if (score > sessionBest) sessionBest = score;
+                const nr = saveHigh(score);
+                if (nr) {
+                  showNewBest();
+                  updateTitleBest();
+                }
+                DIFF.onScore(score);
+                checkKitkatEarn(score);
+                updateHudScore();
+                SFX.score();
+              }
+            });
+            if (checkCollision()) {
+              state = "dead";
+              SFX.die();
+              showDeathOverlay();
+              accumulator = 0;
+              return;
+            }
+            accumulator -= FRAME_TIME;
+          }
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        drawBg();
+        if (waitingForFirstTap) bird.bob();
+        drawPipes();
+        drawGround();
+        if (state !== "title") bird.draw();
+      }
+
+      // ═══════════════════════════════════════════════
+      //  DEATH OVERLAY
+      // ═══════════════════════════════════════════════
+      function showDeathOverlay() {
+        showScreen("overlay");
+        document.getElementById("overlayTitle").textContent =
+          score >= 10 ? "DAMN SHAWTY!" : "NICE TRY BUGS!";
+        document.getElementById("overlaySub").textContent =
+          score >= 20 ? "NAAA G" : "BHONDU";
+        document.getElementById("scoreCard").style.display = "flex";
+        document.getElementById("finalScore").textContent = score;
+        document.getElementById("bestScore").textContent = sessionBest;
+        document.getElementById("alltimeScore").textContent = allTimeHigh;
+        document.getElementById("retryBtn").style.display = "block";
+
+        const remaining = MAX_CONTINUES - continuesUsed;
+        updateChocDots();
+        const cBox = document.getElementById("continueBox");
+        const fogBox = document.getElementById("finalGameOver");
+        const cBtn = document.getElementById("continueBtn");
+        if (remaining > 0) {
+          cBox.style.display = "flex";
+          fogBox.style.display = "none";
+          document.getElementById("continueLeft").textContent =
+            remaining + " BREAK" + (remaining === 1 ? "" : "S") + " LEFT";
+          document.getElementById("continueBalance").textContent =
+            "YOUR KITKAT: " + kitkat + " 🍫";
+          cBtn.disabled = kitkat < 1;
+        } else {
+          cBox.style.display = "none";
+          fogBox.style.display = "flex";
+        }
+      }
+
+      // ── CONTINUE ──
+      document.getElementById("continueBtn").addEventListener("click", () => {
+        if (kitkat < 1) return;
+        kitkat--;
+        continuesUsed++;
+        updateKitkatHud();
+        const nextPipe = pipes.find((p) => p.x + PIPE_W > bird.x);
+        bird.y = nextPipe ? (nextPipe.top + nextPipe.bottom) / 2 : LH() / 2;
+        bird.vy = 0;
+        bird.trail = [];
+        state = "playing";
+        showScreen("game");
+        accumulator = 0;
+      });
+
+      // ═══════════════════════════════════════════════
+      //  PAUSE
+      // ═══════════════════════════════════════════════
+      function pauseGame() {
+        if (state !== "playing") return;
+        state = "paused";
+        SFX.pause();
+        document.getElementById("pauseScore").textContent = score;
+        document.getElementById("pauseBest").textContent = sessionBest;
+        document.getElementById("pauseAllTime").textContent = allTimeHigh;
+        document.getElementById("pauseSoundToggle").checked = soundOn;
+        showScreen("pause");
+      }
+      function resumeGame() {
+        state = "playing";
+        lastTime = performance.now();
+        accumulator = 0;
+        showScreen("game");
+      }
+      pauseBtn.addEventListener("click", pauseGame);
+      document
+        .getElementById("resumeBtn")
+        .addEventListener("click", resumeGame);
+      document
+        .getElementById("pauseRetryBtn")
+        .addEventListener("click", startGame);
+      document.getElementById("pauseMenuBtn").addEventListener("click", () => {
+        state = "title";
+        showScreen("title");
+      });
+
+      // ═══════════════════════════════════════════════
+      //  START / TAP
+      // ═══════════════════════════════════════════════
+      function startGame() {
+        score = 0;
+        pipes = [];
+        pipeTimer = 0;
+        kitkatEarned = 0;
+        continuesUsed = 0;
+        DIFF.reset();
+        bird.reset();
+        updateHudScore();
+        updateKitkatHud();
+        waitingForFirstTap = true;
+        state = "tap";
+        showScreen("tap");
+        accumulator = 0;
+      }
+
+      function beginPlaying() {
+        waitingForFirstTap = false;
+        state = "playing";
+        bird.vy = bird.flapPower;
+        showScreen("game");
+        SFX.flap();
+        lastTime = performance.now();
+        accumulator = 0;
+      }
+
+      function handleTap() {
+        if (waitingForFirstTap) {
+          beginPlaying();
+          return;
+        }
+        if (state === "playing") {
+          bird.flap();
+        }
+        if (state === "paused") {
+          resumeGame();
+        }
+      }
+
+      // ═══════════════════════════════════════════════
+      //  INPUT
+      // ═══════════════════════════════════════════════
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          handleTap();
+        }
+        if (e.code === "Escape" || e.code === "KeyP") {
+          if (state === "playing") pauseGame();
+          else if (state === "paused") resumeGame();
+        }
+      });
+      canvas.addEventListener("click", handleTap);
+      canvas.addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+          handleTap();
+        },
+        { passive: false },
+      );
+      document.getElementById("tapScreen").addEventListener("click", handleTap);
+      document.getElementById("tapScreen").addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+          handleTap();
+        },
+        { passive: false },
+      );
+
+      // ═══════════════════════════════════════════════
+      //  NAVIGATION BUTTONS
+      // ═══════════════════════════════════════════════
+      document
+        .getElementById("quickPlayBtn")
+        .addEventListener("click", startGame);
+      document.getElementById("toCharBtn").addEventListener("click", () => {
+        buildCharGrid();
+        showScreen("chars");
+      });
+      document.getElementById("toOptionsBtn").addEventListener("click", () => {
+        updateTitleBest();
+        showScreen("options");
+      });
+      document
+        .getElementById("optBackBtn")
+        .addEventListener("click", () => showScreen("title"));
+      document
+        .getElementById("charBackBtn")
+        .addEventListener("click", () => showScreen("title"));
+      document
+        .getElementById("playWithCharBtn")
+        .addEventListener("click", startGame);
+      document.getElementById("retryBtn").addEventListener("click", startGame);
+      document.getElementById("menuBtn").addEventListener("click", () => {
+        state = "title";
+        showScreen("title");
+      });
+
+      // ═══════════════════════════════════════════════
+      //  INIT
+      // ═══════════════════════════════════════════════
+      updateKitkatHud();
+      buildCharGrid();
+      showScreen("title");
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
